@@ -2,7 +2,9 @@
 
 Close a microbatch on its target row count or an early flush and release only after sink confirmation.
 
-Data systems and queues · framework · 0.1.1
+Data systems and queues · framework · 0.1.2
+
+Framework bird: Cockatiel.
 
 ## Drive the workflow
 
@@ -32,10 +34,10 @@ blyxc native-run main.blyx -- start 8 append 3 flush 0 fail 0 ack 0
 ## Try the published project
 
 ```sh
-nest demo microbatch_seal@0.1.1
+nest demo microbatch_seal@0.1.2
 blyxc native-run microbatch_seal-demo/main.blyx
 ```
 
-Install with `nest add microbatch_seal@0.1.1` and import `vendor::microbatch_seal::microbatch_seal`.
+Install with `nest add microbatch_seal@0.1.2` and import `vendor::microbatch_seal::microbatch_seal`.
 
 Maintained by Rahul Chaube. [Blyx](https://www.blyx-lang.space) · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Sponsor](https://github.com/sponsors/Rahulchaube1)

@@ -2,7 +2,7 @@
   "name": "blyx-microbatch-seal",
   "displayName": "Microbatch Seal for Blyx",
   "publisher": "RahulChaube",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Close a microbatch on its target row count or an early flush and release only after sink confirmation.",
   "license": "MIT",
   "engines": {
