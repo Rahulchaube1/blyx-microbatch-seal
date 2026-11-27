@@ -1,0 +1,67 @@
+// Close a microbatch on its target row count or an early flush and release only after sink confirmation.
+use std::cli;
+
+pub fn microbatch_seal_start() -> vector { [0, 0, 0] }
+
+pub fn microbatch_seal_step(snapshot: vector, event: str, value: f64) -> vector {
+    if len(snapshot) != 3 { return []; }
+    let phase = at(snapshot, 0);
+    let saved = at(snapshot, 1);
+    let previous = at(snapshot, 2);
+    if !(phase >= 0.0 && phase < 4.0 && phase % 1.0 == 0.0 && previous >= 0.0 && previous < 7.0 && previous % 1.0 == 0.0 && saved >= 0.0 && saved <= 9007199254740991.0 && saved % 1.0 == 0.0) { return []; }
+    if !(value >= 0.0 && value <= 1000000000.0 && value % 1.0 == 0.0) { return [phase, saved, 0]; }
+    // idle
+    if phase == 0.0 {
+        if event == "start" && value>0.0 {
+            return [1, value, 1]; // set_capacity
+        }
+    }
+    // filling
+    if phase == 1.0 {
+        if event == "append" && value>0.0 && value<saved {
+            return [1, saved-value, 2]; // stage_rows
+        }
+        if event == "append" && value==saved {
+            return [2, 0.0, 3]; // write_batch
+        }
+        if event == "flush" {
+            return [2, saved, 4]; // write_partial
+        }
+    }
+    // sealed
+    if phase == 2.0 {
+        if event == "ack" {
+            return [3, saved, 5]; // commit_batch
+        }
+        if event == "fail" {
+            return [2, saved, 6]; // rewrite_batch
+        }
+    }
+    [phase, saved, 0]
+}
+
+pub fn microbatch_seal_command(snapshot: vector) -> str {
+    if len(snapshot) != 3 { return "invalid"; }
+    let action = at(snapshot, 2);
+    if action == 0.0 { return "reject"; }
+    if action == 1.0 { return "set_capacity"; }
+    if action == 2.0 { return "stage_rows"; }
+    if action == 3.0 { return "write_batch"; }
+    if action == 4.0 { return "write_partial"; }
+    if action == 5.0 { return "commit_batch"; }
+    if action == 6.0 { return "rewrite_batch"; }
+    "invalid"
+}
+
+// Stop at the first rejected event. No host effects run during replay.
+pub fn microbatch_seal_replay(events: arglist, values: vector) -> vector {
+    if args_len(events) != len(values) { return []; }
+    let mut state = microbatch_seal_start();
+    let mut i = 0;
+    while i < len(values) {
+        state = microbatch_seal_step(state, args_at(events, i), at(values, i));
+        if at(state, 2) == 0.0 { return []; }
+        i += 1;
+    }
+    state
+}

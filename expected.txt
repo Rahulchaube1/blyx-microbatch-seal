@@ -1,0 +1,6 @@
+set_capacity
+stage_rows
+reject
+write_partial
+rewrite_batch
+commit_batch

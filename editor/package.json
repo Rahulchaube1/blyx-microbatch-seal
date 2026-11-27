@@ -1,0 +1,28 @@
+{
+  "name": "blyx-microbatch-seal",
+  "displayName": "Microbatch Seal for Blyx",
+  "publisher": "RahulChaube",
+  "version": "0.1.1",
+  "description": "Close a microbatch on its target row count or an early flush and release only after sink confirmation.",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Snippets"
+  ],
+  "icon": "icon.png",
+  "homepage": "https://nest.blyx-lang.space/packages/microbatch_seal.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rahulchaube1/blyx-microbatch-seal.git"
+  },
+  "contributes": {
+    "snippets": [
+      {
+        "language": "blyx",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "microbatch_seal_start": {
+    "prefix": "microbatch_seal_start",
+    "body": "microbatch_seal_start()",
+    "description": "Microbatch Seal \u00b7 Close a microbatch on its target row count or an early flush and release only after sink confirmation."
+  },
+  "microbatch_seal_step": {
+    "prefix": "microbatch_seal_step",
+    "body": "microbatch_seal_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Microbatch Seal \u00b7 Close a microbatch on its target row count or an early flush and release only after sink confirmation."
+  },
+  "microbatch_seal_command": {
+    "prefix": "microbatch_seal_command",
+    "body": "microbatch_seal_command(${1:snapshot})",
+    "description": "Microbatch Seal \u00b7 Close a microbatch on its target row count or an early flush and release only after sink confirmation."
+  },
+  "microbatch_seal_replay": {
+    "prefix": "microbatch_seal_replay",
+    "body": "microbatch_seal_replay(${1:events}, ${2:values})",
+    "description": "Microbatch Seal \u00b7 Close a microbatch on its target row count or an early flush and release only after sink confirmation."
+  },
+  "Import microbatch_seal": {
+    "prefix": "use_microbatch_seal",
+    "body": "use vendor::microbatch_seal::microbatch_seal;",
+    "description": "Import the installed Microbatch Seal module"
+  }
+}
