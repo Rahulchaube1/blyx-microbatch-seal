@@ -2,7 +2,7 @@
 
 Close a microbatch on its target row count or an early flush and release only after sink confirmation.
 
-Data systems and queues · framework · 0.1.2
+Data systems and queues · framework · 0.1.3
 
 Framework bird: Cockatiel.
 
@@ -41,3 +41,20 @@ blyxc native-run microbatch_seal-demo/main.blyx
 Install with `nest add microbatch_seal@0.1.2` and import `vendor::microbatch_seal::microbatch_seal`.
 
 Maintained by Rahul Chaube. [Blyx](https://www.blyx-lang.space) · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Sponsor](https://github.com/sponsors/Rahulchaube1)
+
+<!-- blyx-installation-check -->
+## Check the installation
+
+After extracting the Nest archive, run this command from the directory containing `vendor/`. The check uses the Blyx 0.2.3 general native toolchain.
+
+```sh
+blyxc native-run vendor/microbatch_seal/verify_install.blyx
+```
+
+On success it prints `microbatch_seal: installation checks passed` and exits with status 0. A failure prints its check number and description on standard error and exits with status 1. The cases exercise the package's state transitions, rejected inputs and replay.
+
+To call the 16 checks from your own Blyx test program, import `vendor::microbatch_seal::verification` and call `microbatch_seal_verify_install()`. The function returns zero on success or the first failed check number. Pass the number to `microbatch_seal_check_name(code)` to retrieve the description.
+
+The [Blyx framework editor source](https://github.com/Rahulchaube1/blyxxxx/tree/framework-editors-2026.12/editors/frameworks) also documents the editor editions.
+
+<!-- /blyx-installation-check -->

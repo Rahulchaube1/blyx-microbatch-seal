@@ -1,0 +1,63 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use microbatch_seal;
+
+pub fn microbatch_seal_verify_install() -> i64 {
+    let mut state = microbatch_seal_start();
+    state = microbatch_seal_step(state, "start", 8.0);
+    if (microbatch_seal_command(state)) != "set_capacity" { return 1; }
+    state = microbatch_seal_step(state, "append", 3.0);
+    if (microbatch_seal_command(state)) != "stage_rows" { return 2; }
+    state = microbatch_seal_step(state, "append", 6.0);
+    if (microbatch_seal_command(state)) != "reject" { return 3; }
+    state = microbatch_seal_step(state, "flush", 0.0);
+    if (microbatch_seal_command(state)) != "write_partial" { return 4; }
+    state = microbatch_seal_step(state, "fail", 0.0);
+    if (microbatch_seal_command(state)) != "rewrite_batch" { return 5; }
+    state = microbatch_seal_step(state, "ack", 0.0);
+    if (microbatch_seal_command(state)) != "commit_batch" { return 6; }
+    if (len(microbatch_seal_step([], "bad", 0.0))) != 0 { return 7; }
+    if (microbatch_seal_command(microbatch_seal_step(microbatch_seal_start(), "unrecognized", 0.0))) != "reject" { return 8; }
+    if (len(microbatch_seal_replay(args_new(), [1]))) != 0 { return 9; }
+    let mut events = args_new();
+    events = args_push(events, "start");
+    events = args_push(events, "append");
+    events = args_push(events, "flush");
+    events = args_push(events, "fail");
+    events = args_push(events, "ack");
+    if (microbatch_seal_command(microbatch_seal_replay(events, [8, 3, 0, 0, 0]))) != "commit_batch" { return 10; }
+    let branch_0 = microbatch_seal_step([0, 0, 0], "start", 1.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && microbatch_seal_command(branch_0) == "set_capacity") != true { return 11; }
+    let branch_1 = microbatch_seal_step([1, 2, 0], "append", 1.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && microbatch_seal_command(branch_1) == "stage_rows") != true { return 12; }
+    let branch_2 = microbatch_seal_step([1, 0, 0], "append", 0.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && microbatch_seal_command(branch_2) == "write_batch") != true { return 13; }
+    let branch_3 = microbatch_seal_step([1, 0, 0], "flush", 0.0);
+    if (at(branch_3, 0) == 2.0 && at(branch_3, 1) == 0.0 && microbatch_seal_command(branch_3) == "write_partial") != true { return 14; }
+    let branch_4 = microbatch_seal_step([2, 0, 0], "ack", 0.0);
+    if (at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && microbatch_seal_command(branch_4) == "commit_batch") != true { return 15; }
+    let branch_5 = microbatch_seal_step([2, 0, 0], "fail", 0.0);
+    if (at(branch_5, 0) == 2.0 && at(branch_5, 1) == 0.0 && microbatch_seal_command(branch_5) == "rewrite_batch") != true { return 16; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn microbatch_seal_check_name(code: i64) -> str {
+    if code == 1 { return "start 8.0: set_capacity"; }
+    if code == 2 { return "append 3.0: stage_rows"; }
+    if code == 3 { return "append 6.0: reject"; }
+    if code == 4 { return "flush 0.0: write_partial"; }
+    if code == 5 { return "fail 0.0: rewrite_batch"; }
+    if code == 6 { return "ack 0.0: commit_batch"; }
+    if code == 7 { return "len(microbatch_seal_step([], \"bad\", 0.0))"; }
+    if code == 8 { return "microbatch_seal_command(microbatch_seal_step(microbatch_seal_start(), \"unrecognized\", 0.0))"; }
+    if code == 9 { return "len(microbatch_seal_replay(args_new(), [1]))"; }
+    if code == 10 { return "microbatch_seal_command(microbatch_seal_replay(events, [8, 3, 0, 0, 0]))"; }
+    if code == 11 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && microbatch_seal_command(branch_0) == \"set_capacity\""; }
+    if code == 12 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && microbatch_seal_command(branch_1) == \"stage_rows\""; }
+    if code == 13 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && microbatch_seal_command(branch_2) == \"write_batch\""; }
+    if code == 14 { return "at(branch_3, 0) == 2.0 && at(branch_3, 1) == 0.0 && microbatch_seal_command(branch_3) == \"write_partial\""; }
+    if code == 15 { return "at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && microbatch_seal_command(branch_4) == \"commit_batch\""; }
+    if code == 16 { return "at(branch_5, 0) == 2.0 && at(branch_5, 1) == 0.0 && microbatch_seal_command(branch_5) == \"rewrite_batch\""; }
+    ""
+}
