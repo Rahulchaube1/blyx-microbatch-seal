@@ -1,0 +1,23 @@
+use std::cli;
+use microbatch_seal;
+use batch;
+
+fn main() {
+    let first = microbatch_seal_replay_chunk(microbatch_seal_start(), args_push(args_push(args_new(), "start"), "unrecognized"), [8.0, 0]);
+    let checkpoint = microbatch_seal_resume(first);
+    let tail = microbatch_seal_replay_chunk(checkpoint, args_push(args_push(args_push(args_push(args_new(), "append"), "flush"), "fail"), "ack"), [3.0, 0.0, 0.0, 0.0]);
+    if at(first, 0) != 1.0 || at(first, 1) != 1.0 || microbatch_seal_command(checkpoint) != "set_capacity" { process_exit(1); }
+    if at(tail, 0) != 0.0 || at(tail, 1) != 4.0 { process_exit(2); }
+    let expected = microbatch_seal_replay(args_push(args_push(args_push(args_push(args_push(args_new(), "start"), "append"), "flush"), "fail"), "ack"), [8.0, 3.0, 0.0, 0.0, 0.0]);
+    let recovered = microbatch_seal_resume(tail);
+    if len(recovered) != 3 || microbatch_seal_command(recovered) != "commit_batch" { process_exit(3); }
+    let mut i = 0;
+    while i < 3 { if at(expected, i) != at(recovered, i) { process_exit(4); } i += 1; }
+    let empty = microbatch_seal_replay_chunk(checkpoint, args_new(), []);
+    if at(empty, 0) != 0.0 || at(empty, 1) != 0.0 || microbatch_seal_command(microbatch_seal_resume(empty)) != "set_capacity" { process_exit(5); }
+    if at(microbatch_seal_replay_chunk(checkpoint, args_new(), [1]), 0) != 2.0 { process_exit(6); }
+    if at(microbatch_seal_replay_chunk([], args_new(), []), 0) != 3.0 { process_exit(7); }
+    if len(microbatch_seal_resume([0, 0, -1, 0, 0])) != 0 || len(microbatch_seal_resume([7, 0, 0, 0, 0])) != 0 { process_exit(8); }
+    let refused = microbatch_seal_replay_chunk(microbatch_seal_start(), args_push(args_new(), "unrecognized"), [0]);
+    if at(refused, 0) != 1.0 || at(refused, 1) != 0.0 { process_exit(9); }
+}
