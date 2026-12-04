@@ -1,0 +1,16 @@
+use std::cli;
+use window;
+use microbatch_seal;
+
+fn main() {
+    let initial = microbatch_seal_cursor();
+    let first = microbatch_seal_replay_window(initial, 0, args_push(args_new(), "start"), [8.0]);
+    let remaining = args_push(args_push(args_push(args_push(args_push(args_new(), "start"), "append"), "flush"), "fail"), "ack");
+    let values = [8.0, 3.0, 0.0, 0.0, 0.0];
+    let finished = microbatch_seal_replay_window(first, 0, remaining, values);
+    let repeated = microbatch_seal_replay_window(finished, 0, remaining, values);
+    println!(at(first, 1));
+    println!(at(finished, 1));
+    println!(at(repeated, 1));
+    println!(microbatch_seal_command([at(repeated, 2), at(repeated, 3), at(repeated, 4)]));
+}
